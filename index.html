@@ -12,11 +12,17 @@ body{margin:0;min-height:100vh;padding:28px 16px;display:grid;place-items:center
 font-family:Georgia,"Times New Roman",serif;background:linear-gradient(135deg,#f4e6e2,#fbf5ef 55%,#ead8d3)}
 main{width:min(100%,700px);text-align:center}
 .kicker{font:11px Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--rose)}
-.envelope{width:min(100%,490px);min-height:300px;margin:28px auto 0;padding:30px 22px;display:flex;flex-direction:column;
-align-items:center;justify-content:center;position:relative;overflow:hidden;background:#f9efeb;border:1px solid #e6cbc6;
-box-shadow:0 22px 55px #76565a20}
-.envelope:before,.envelope:after{content:"";position:absolute;top:50%;width:75%;height:1px;background:#e5c9c3}
-.envelope:before{left:-13%;transform:rotate(32deg)}.envelope:after{right:-13%;transform:rotate(-32deg)}
+ .envelope{width:min(82vw,360px);height:230px;margin:28px auto 0;padding:0;display:block;position:relative;overflow:visible;
+background:#e9c9c7;border:0;border-radius:5px;box-shadow:0 22px 55px #76565a30;cursor:pointer;perspective:900px;
+transition:transform .35s ease,opacity .35s ease}
+.envelope:hover{transform:translateY(-7px) rotate(-1deg)}
+.envelope-flap{position:absolute;z-index:3;inset:0 0 auto;height:58%;background:#f4dcd7;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 3px 2px #8b626222)}
+.envelope-front{position:absolute;z-index:2;inset:0;background:#edcfca;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.seal{position:absolute;z-index:4;left:50%;top:48%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--rose);color:white;font-size:22px;box-shadow:0 4px 12px #76565a35;transition:opacity .3s,transform .3s}
+.envelope.opening .envelope-flap{transform:rotateX(180deg)}
+.envelope.opening .seal{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+.envelope.opening{animation:envelope-away .9s ease .55s forwards}
+@keyframes envelope-away{to{opacity:0;transform:translateY(35px) scale(.88)}}
 .seal{z-index:1;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--rose);color:white;font-size:25px}
 h1{z-index:1;margin:18px 0 7px;font-weight:normal;font-size:clamp(28px,6vw,40px)}
 .subtitle{z-index:1;margin:0 0 22px;color:var(--muted);font-style:italic}
@@ -54,7 +60,7 @@ h2{text-align:center;font-size:clamp(27px,5vw,36px);font-weight:normal;color:var
 main{position:relative;z-index:1}
 @media(max-width:480px){
   body{padding:20px 12px}
-  .envelope{min-height:270px;padding:24px 16px}
+  .envelope{height:200px;min-height:0;padding:0}
   .letter{padding:28px 24px;margin-top:18px}
   .letter:before{inset:8px}
   .letter p{font-size:16px;line-height:1.78}
@@ -83,13 +89,12 @@ main{position:relative;z-index:1}
 </div>
 
 <main>
-<div class="kicker">A little something, just for you</div>
-<section class="envelope" id="envelope">
-<div class="seal" aria-hidden="true">♥</div>
-<h1>A Birthday Letter</h1>
-<p class="subtitle">There's a little note waiting inside...</p>
-<button id="openBtn" type="button">Open your letter</button>
-</section>
+
+<button class="envelope" id="openBtn" type="button" aria-label="Open the birthday letter">
+  <span class="envelope-flap" aria-hidden="true"></span>
+  <span class="envelope-front" aria-hidden="true"></span>
+  <span class="seal" aria-hidden="true">♥</span>
+</button>
 <article class="letter" id="letter" aria-live="polite">
 <div class="inside">
 <div class="date">A DAY MADE FOR CELEBRATING YOU</div>
@@ -105,24 +110,25 @@ main{position:relative;z-index:1}
 </div>
 </div>
 </article>
-<div class="hint" id="hint">Open the letter to reveal your birthday message and start the song ♡</div>
+
 <audio id="song" preload="auto" loop></audio>
 </main>
 <script>
 const song = document.getElementById('song');
 const openBtn = document.getElementById('openBtn');
-const envelope = document.getElementById('envelope');
+const envelope = openBtn;
 const letter = document.getElementById('letter');
 const musicBtn = document.getElementById('musicBtn');
 const status = document.getElementById('status');
-const hint = document.getElementById('hint');
 song.src = 'Chitti - SenSongsMp3.Com.mp3';
 
 openBtn.addEventListener('click', async () => {
-  envelope.hidden = true;
-  envelope.style.display = 'none';
-  letter.style.display = 'block';
-  hint.textContent = 'Your letter is open. Enjoy your song ♡';
+  openBtn.disabled = true;
+  envelope.classList.add('opening');
+  window.setTimeout(() => {
+    envelope.style.display = 'none';
+    letter.style.display = 'block';
+  }, 850);
   try {
     await song.play();
     musicBtn.textContent = 'Pause music';
